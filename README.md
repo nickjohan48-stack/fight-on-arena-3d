@@ -7,7 +7,7 @@ A browser-based 3D arena fighter built with Three.js and Vite.
 ```bash
 npm install
 npm run dev
-``
+```
 
 Open the local URL printed by Vite.
 
@@ -42,7 +42,7 @@ Open the local URL printed by Vite.
 ```bash
 npm test
 npm run build
-``
+```
 
 ## Development roadmap
 
