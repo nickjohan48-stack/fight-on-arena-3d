@@ -20,5 +20,5 @@ export function calculateDamage(kind, options = {}) {
 }
 
 export function advanceCombo(combo, remaining, window = 0.9) {
-  return remaining > window ? combo + 1 : 1;
+  return remaining > 0 ? combo + 1 : 1;
 }
