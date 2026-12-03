@@ -98,7 +98,7 @@ function clampArena(f){const r=Math.hypot(f.root.position.x,f.root.position.z);i
 function updateFighter(f,dt){f.cooldown=Math.max(0,f.cooldown-dt);f.invuln=Math.max(0,f.invuln-dt);f.attack=Math.max(0,f.attack-dt);f.hitstun=Math.max(0,f.hitstun-dt);f.comboTimer=Math.max(0,f.comboTimer-dt);if(f.comboTimer===0)f.combo=0;f.energy=Math.min(100,f.energy+dt*5);if(f.attack>0&&!f.root.userData.attackHit&&f.attack<(f.attackType==='light'?.13:f.attackType==='heavy'?.24:.31)){f.root.userData.attackHit=true;const target=f===player?enemy:player;const dist=f.root.position.distanceTo(target.root.position);const attackRange=ATTACKS[f.attackType]?.range??2.2;const facing=new THREE.Vector3(Math.sin(f.root.rotation.y),0,Math.cos(f.root.rotation.y));const toward=target.root.position.clone().sub(f.root.position);toward.y=0;const inFront=toward.lengthSq()>0&&facing.dot(toward.normalize())>.15;if(dist<attackRange&&inFront){hit(f,target,ATTACKS[f.attackType].damage,f.attackType);}}
  const rig=f.root.userData.rig;const moving=f.root.userData.moving??false;const stride=moving?Math.sin(elapsed*11+(f.isPlayer?0:1))*.48:0;const attackPose=f.attack>0?(f.attackType==='light'?.95:f.attackType==='heavy'?1.3:1.75):0;rig.legs[0].rotation.x=stride;rig.legs[1].rotation.x=-stride;rig.arms[0].rotation.x=-.18+stride*.35;rig.arms[1].rotation.x=-.18-stride*.35;if(f.block){rig.arms[0].rotation.x=-1.05;rig.arms[1].rotation.x=-1.05;rig.arms[0].rotation.z=.38;rig.arms[1].rotation.z=-.38;}else{rig.arms[0].rotation.z=f.attack>0?-.45:0;rig.arms[1].rotation.z=f.attack>0?.45:0;rig.arms[0].rotation.x-=attackPose*.7;rig.arms[1].rotation.x-=attackPose*.7;}rig.head.rotation.x=f.hitstun>0?-.28:0;f.root.position.y=Math.sin(elapsed*7+(f.isPlayer?0:1))*.018;if(f.invuln>0&&Math.floor(elapsed*28)%2===0)f.torso.visible=false;else f.torso.visible=true;
 }
-function updatePlayer(dt){if(player.dead)return;player.dashCooldown=Math.max(0,player.dashCooldown-dt);player.dashTimer=Math.max(0,player.dashTimer-dt);const move=new THREE.Vector3((keys.has('d')?1:0)-(keys.has('a')?1:0),0,(keys.has('s')?1:0)-(keys.has('w')?1:0));player.root.userData.moving=move.lengthSq()>0;if(player.hitstun>0)return;if(player.dashQueued&&player.dashCooldown<=0&&player.stamina>=18&&move.lengthSq()>0){move.normalize();player.root.userData.dashDir=move.clone();player.dashTimer=.17;player.dashCooldown=.78;player.stamina-=18;player.invuln=.17;player.dashQueued=false;}else if(player.dashQueued&&player.dashCooldown>0)player.dashQueued=false;if(move.lengthSq()>0){move.normalize();player.root.rotation.y=Math.atan2(move.x,move.z);if(player.dashTimer>0){player.root.position.addScaledVector(player.root.userData.dashDir,10.5*dt);}else player.root.position.addScaledVector(move,4.5*dt);}else player.stamina=Math.min(100,player.stamina+18*dt);player.block=keys.has('q')&&player.stamina>2;if(keys.has(' ')&&player.root.position.y<.08)player.root.userData.jump=1;if(player.root.userData.jump>0){player.root.position.y+=player.root.userData.jump*8*dt;player.root.userData.jump-=18*dt;if(player.root.position.y<0){player.root.position.y=0;player.root.userData.jump=0;}}clampArena(player);}
+function updatePlayer(dt){if(player.dead)return;player.dashCooldown=Math.max(0,player.dashCooldown-dt);player.dashTimer=Math.max(0,player.dashTimer-dt);const move=new THREE.Vector3((keys.has('d')?1:0)-(keys.has('a')?1:0),0,(keys.has('s')?1:0)-(keys.has('w')?1:0));player.root.userData.moving=move.lengthSq()>0;if(player.hitstun>0)return;if(player.dashQueued&&player.dashCooldown<=0&&player.stamina>=18&&move.lengthSq()>0){move.normalize();player.root.userData.dashDir=move.clone();player.dashTimer=.17;player.dashCooldown=.78;player.stamina-=18;player.invuln=.17;player.dashQueued=false;}else if(player.dashQueued&&player.dashCooldown>0)player.dashQueued=false;if(move.lengthSq()>0){move.normalize();player.root.rotation.y=Math.atan2(move.x,move.z);if(player.dashTimer>0){player.root.position.addScaledVector(player.root.userData.dashDir,10.5*dt);}else player.root.position.addScaledVector(move,4.5*dt);}else player.stamina=Math.min(100,player.stamina+18*dt);player.block=keys.has('q')&&player.stamina>2&&player.attack<=0;if(keys.has(' ')&&player.root.position.y<.08)player.root.userData.jump=1;if(player.root.userData.jump>0){player.root.position.y+=player.root.userData.jump*8*dt;player.root.userData.jump-=18*dt;if(player.root.position.y<0){player.root.position.y=0;player.root.userData.jump=0;}}clampArena(player);}
 let aiThink=0;
 function updateEnemy(dt){
  if(enemy.dead)return;
@@ -107,17 +107,17 @@ function updateEnemy(dt){
  const dist=delta.length();
  if(dist>.01)enemy.root.rotation.y=Math.atan2(delta.x,delta.z);
  if(dist>1.65){
-  enemy.block=false;enemy.root.userData.moving=true;delta.normalize();enemy.root.position.addScaledVector(delta,2.15*dt);
+  enemy.block=false;enemy.blockTimer=0;enemy.root.userData.moving=true;delta.normalize();enemy.root.position.addScaledVector(delta,2.15*dt);
  }else{
   enemy.root.userData.moving=false;
   if(aiThink<=0){
    aiThink=.72+Math.random()*.38;
-   if(enemy.stamina>12&&Math.random()<.2){enemy.block=true;enemy.blockTimer=.32;}
-   else {enemy.block=false;attack(enemy,Math.random()<.62?'light':Math.random()<.82?'heavy':'special');}
+   if(enemy.stamina>12&&Math.random()<.2){enemy.blockTimer=.34;}
+   else {enemy.blockTimer=0;attack(enemy,Math.random()<.62?'light':Math.random()<.82?'heavy':'special');}
   }
+  enemy.blockTimer=Math.max(0,(enemy.blockTimer??0)-dt);
+  enemy.block=enemy.blockTimer>0;
  }
- enemy.blockTimer=Math.max(0,(enemy.blockTimer??0)-dt);
- if(enemy.blockTimer===0&&dist<2.3&&Math.random()<.012)enemy.block=false;
  enemy.stamina=Math.min(100,enemy.stamina+8*dt);
  clampArena(enemy);
 }
