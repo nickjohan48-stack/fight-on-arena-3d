@@ -19,6 +19,6 @@ export function calculateDamage(kind, options = {}) {
   return Math.max(1, Math.round(base * (1 - efficiency)));
 }
 
-export function advanceCombo(combo, remaining, window = 0.9) {
+export function advanceCombo(combo, remaining) {
   return remaining > 0 ? combo + 1 : 1;
 }
