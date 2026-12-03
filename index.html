@@ -18,20 +18,20 @@
         <section class="hud" aria-label="Fight status">
           <div class="fighter-card player-card">
             <div class="fighter-heading"><span>PLAYER 01</span><strong id="player-hp-label">100</strong></div>
-            <div class="health-track"><div id="player-hp" class="health-fill player-fill"></div></div>
+            <div class="health-track"><div id="player-hp" class="health-fill player-fill"></div></div><div class="energy-track"><div id="player-energy" class="energy-fill player-energy"></div></div>
             <div class="fighter-sub">ROOKIE <span id="player-state">READY</span></div>
           </div>
           <div class="versus">VS</div>
           <div class="fighter-card enemy-card">
             <div class="fighter-heading"><span>ARENA BOT</span><strong id="enemy-hp-label">100</strong></div>
-            <div class="health-track"><div id="enemy-hp" class="health-fill enemy-fill"></div></div>
+            <div class="health-track"><div id="enemy-hp" class="health-fill enemy-fill"></div></div><div class="energy-track"><div id="enemy-energy" class="energy-fill enemy-energy"></div></div>
             <div class="fighter-sub">TRAINING UNIT <span id="enemy-state">ACTIVE</span></div>
           </div>
         </section>
         <div class="center-message" id="message"><span>ROUND 01</span><strong>FIGHT!</strong></div>
         <div class="bottom-hud">
-          <div class="controls-hint"><b>WASD</b> MOVE <b>SHIFT</b> DODGE <b>SPACE</b> JUMP</div>
-          <div class="action-hint"><b>J</b> LIGHT <b>K</b> HEAVY <b>L</b> SPECIAL <b>S</b> BLOCK</div>
+          <div class="controls-hint"><b>WASD</b> MOVE <b>SHIFT</b> DASH <b>SPACE</b> JUMP</div>
+          <div class="action-hint"><b>J</b> LIGHT <b>K</b> HEAVY <b>L</b> SPECIAL <b>Q</b> BLOCK</div>
         </div>
         <div class="overlay" id="end-overlay" hidden>
           <div class="result-panel"><span class="eyebrow">MATCH COMPLETE</span><h1 id="result-title">VICTORY</h1><p id="result-copy">You defeated the training unit.</p><button id="rematch">FIGHT AGAIN</button></div>
