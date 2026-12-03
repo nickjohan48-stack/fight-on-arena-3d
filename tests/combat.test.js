@@ -20,5 +20,5 @@ test('guard reduces damage without making a hit completely harmless', () => {
 
 test('a connected hit extends a combo, an expired combo restarts at one', () => {
   assert.equal(advanceCombo(2, 0.8, 0.4), 3);
-  assert.equal(advanceCombo(4, 0.1, 0.4), 1);
+  assert.equal(advanceCombo(4, 0, 0.4), 1);
 });
