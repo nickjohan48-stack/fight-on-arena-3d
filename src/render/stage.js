@@ -1,0 +1,107 @@
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+const BASE_FOV = 46;
+
+// The film set: scene, camera, renderer, bloom glow and the follow-camera.
+export function createStage(mount) {
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x060a15);
+  scene.fog = new THREE.Fog(0x060a15, 28, 90);
+
+  const camera = new THREE.PerspectiveCamera(BASE_FOV, 1, 0.1, 200);
+  camera.position.set(0, 7, 13);
+
+  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
+  mount.appendChild(renderer.domElement);
+
+  // Bloom makes neon lights glow. If anything about it fails, plain rendering is used.
+  let composer = null;
+  try {
+    composer = new EffectComposer(renderer);
+    composer.addPass(new RenderPass(scene, camera));
+    const bloom = new UnrealBloomPass(new THREE.Vector2(512, 512), 0.5, 0.55, 0.82);
+    composer.addPass(bloom);
+    composer.addPass(new OutputPass());
+  } catch (error) {
+    console.warn('Bloom disabled:', error);
+    composer = null;
+  }
+
+  // Camera rig state.
+  const camPos = new THREE.Vector3(0, 7, 13);
+  const camLook = new THREE.Vector3(0, 1.5, 0);
+  const desiredPos = new THREE.Vector3();
+  const desiredLook = new THREE.Vector3();
+  let time = 0;
+  let shake = 0;
+  let fovKick = 0;
+  let aspect = 1;
+
+  function resize() {
+    const w = Math.max(1, mount.clientWidth);
+    const h = Math.max(1, mount.clientHeight);
+    aspect = w / h;
+    camera.aspect = aspect;
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, h, false);
+    if (composer) {
+      composer.setPixelRatio(renderer.getPixelRatio());
+      composer.setSize(w, h);
+    }
+  }
+
+  function addShake(amount) { shake = Math.min(1, Math.max(shake, amount)); }
+  function kickFov(amount) { fovKick = Math.max(fovKick, amount); }
+
+  // mode: 'orbit' (title screen) or 'follow' (during the fight).
+  function updateCamera(dt, a, b, mode) {
+    time += dt;
+    const mx = (a.x + b.x) / 2; const mz = (a.z + b.z) / 2;
+    const sep = Math.hypot(a.x - b.x, a.z - b.z);
+    // Narrow screens (phones held upright) need the camera pulled back.
+    const widen = aspect < 1.4 ? Math.pow(1.4 / aspect, 0.7) : 1;
+
+    if (mode === 'orbit') {
+      const ang = time * 0.16;
+      desiredPos.set(Math.sin(ang) * 11 * widen, 4.4 + 0.6 * widen, Math.cos(ang) * 11 * widen);
+      desiredLook.set(0, 1.5, 0);
+    } else {
+      desiredPos.set(mx * 0.6, (5.0 + sep * 0.3) * widen, mz * 0.5 + (9.2 + sep * 0.62) * widen);
+      desiredLook.set(mx * 0.85, 1.4, mz * 0.85);
+    }
+    camPos.lerp(desiredPos, 1 - Math.exp(-3.2 * dt));
+    camLook.lerp(desiredLook, 1 - Math.exp(-5 * dt));
+
+    shake = Math.max(0, shake - dt * 2.6);
+    fovKick = Math.max(0, fovKick - dt * 22);
+    const s = shake * shake * 0.5;
+    camera.position.set(
+      camPos.x + (Math.random() - 0.5) * s,
+      camPos.y + (Math.random() - 0.5) * s,
+      camPos.z + (Math.random() - 0.5) * s
+    );
+    camera.lookAt(camLook);
+
+    const fov = BASE_FOV - fovKick;
+    if (Math.abs(camera.fov - fov) > 0.01) {
+      camera.fov = fov;
+      camera.updateProjectionMatrix();
+    }
+  }
+
+  function render(dt) {
+    if (composer) composer.render(dt);
+    else renderer.render(scene, camera);
+  }
+
+  return { scene, camera, renderer, resize, updateCamera, render, addShake, kickFov };
+}

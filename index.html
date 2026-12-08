@@ -11,33 +11,90 @@
     <div id="app">
       <div class="topbar">
         <div class="brand"><span class="brand-mark">F</span><span>FIGHT ON <i>// ARENA 3D</i></span></div>
-        <div class="round-label">PROTOTYPE 01 <b>●</b> LOCAL COMBAT</div>
+        <div class="topbar-right">
+          <div class="round-label" id="round-label">BEST OF 3 <b>●</b> LOCAL COMBAT</div>
+          <button id="mute-btn" class="icon-btn" type="button" aria-label="Toggle sound">SOUND ON</button>
+        </div>
       </div>
       <main id="game-shell">
         <div id="scene"></div>
+        <div id="fx-layer" aria-hidden="true"></div>
+
         <section class="hud" aria-label="Fight status">
           <div class="fighter-card player-card">
-            <div class="fighter-heading"><span>PLAYER 01</span><strong id="player-hp-label">100</strong></div>
-            <div class="health-track"><div id="player-hp" class="health-fill player-fill"></div></div><div class="energy-track"><div id="player-energy" class="energy-fill player-energy"></div></div>
-            <div class="fighter-sub">ROOKIE <span id="player-state">READY</span></div>
+            <div class="fighter-heading"><span>KAI <small>PLAYER</small></span><strong id="player-hp-label">100</strong></div>
+            <div class="health-track"><div id="player-ghost" class="health-ghost"></div><div id="player-hp" class="health-fill player-fill"></div></div>
+            <div class="mini-track"><div id="player-stamina" class="stamina-fill"></div></div>
+            <div class="energy-track"><div id="player-energy" class="energy-fill player-energy"></div></div>
+            <div class="fighter-sub">STREET PRODIGY <span id="player-state">READY</span></div>
           </div>
-          <div class="versus">VS</div>
+          <div class="hud-center">
+            <div class="pips" id="player-pips"></div>
+            <div class="timer" id="timer">60</div>
+            <div class="pips" id="enemy-pips"></div>
+          </div>
           <div class="fighter-card enemy-card">
-            <div class="fighter-heading"><span>ARENA BOT</span><strong id="enemy-hp-label">100</strong></div>
-            <div class="health-track"><div id="enemy-hp" class="health-fill enemy-fill"></div></div><div class="energy-track"><div id="enemy-energy" class="energy-fill enemy-energy"></div></div>
-            <div class="fighter-sub">TRAINING UNIT <span id="enemy-state">ACTIVE</span></div>
+            <div class="fighter-heading"><span>VEX <small>CPU</small></span><strong id="enemy-hp-label">100</strong></div>
+            <div class="health-track"><div id="enemy-ghost" class="health-ghost"></div><div id="enemy-hp" class="health-fill enemy-fill"></div></div>
+            <div class="mini-track"><div id="enemy-stamina" class="stamina-fill"></div></div>
+            <div class="energy-track"><div id="enemy-energy" class="energy-fill enemy-energy"></div></div>
+            <div class="fighter-sub" id="enemy-sub">CPU · NORMAL <span id="enemy-state">READY</span></div>
           </div>
         </section>
-        <div class="center-message" id="message"><span>ROUND 01</span><strong>FIGHT!</strong></div>
+
+        <div class="combo" id="combo"></div>
+        <div class="center-message" id="message"></div>
+
         <div class="bottom-hud">
-          <div class="controls-hint"><b>WASD</b> MOVE <b>SHIFT</b> DASH <b>SPACE</b> JUMP</div>
-          <div class="action-hint"><b>J</b> LIGHT <b>K</b> HEAVY <b>L</b> SPECIAL <b>Q</b> BLOCK</div>
+          <div class="controls-hint"><b>WASD</b> MOVE <b>SPACE</b> JUMP <b>SHIFT</b> DASH</div>
+          <div class="action-hint"><b>J</b> PUNCH <b>K</b> KICK <b>L</b> SPECIAL <b>Q</b> BLOCK</div>
         </div>
+
+        <div id="touch" class="touch" hidden></div>
+
+        <div class="overlay title-overlay" id="title-overlay">
+          <div class="title-panel">
+            <span class="eyebrow">3D ARENA FIGHTER</span>
+            <h1>FIGHT <em>ON</em></h1>
+            <p class="tagline">Win two rounds. Block, dash and burn your special.</p>
+            <div class="diff-row" role="group" aria-label="CPU difficulty">
+              <button type="button" class="diff-btn" data-diff="easy">EASY <small>1</small></button>
+              <button type="button" class="diff-btn" data-diff="normal">NORMAL <small>2</small></button>
+              <button type="button" class="diff-btn" data-diff="hard">HARD <small>3</small></button>
+            </div>
+            <button id="start-btn" class="primary" type="button">PRESS ENTER TO FIGHT</button>
+            <div class="keys-grid">
+              <div><b>WASD / ARROWS</b><span>Move</span></div>
+              <div><b>J / Z</b><span>Punch (chain 3)</span></div>
+              <div><b>K / X</b><span>Kick</span></div>
+              <div><b>L / C</b><span>Special (50 energy)</span></div>
+              <div><b>Q / V</b><span>Hold to block</span></div>
+              <div><b>SHIFT / E</b><span>Dash (dodges hits)</span></div>
+              <div><b>SPACE</b><span>Jump</span></div>
+              <div><b>P / ESC</b><span>Pause</span></div>
+            </div>
+            <div class="pad-note">Gamepad: stick move · X punch · Y kick · B special · A jump · LB block · RB dash</div>
+          </div>
+        </div>
+
+        <div class="overlay" id="pause-overlay" hidden>
+          <div class="result-panel">
+            <span class="eyebrow">PAUSED</span><h1>PAUSE</h1>
+            <div class="btn-row"><button id="resume-btn" type="button">RESUME</button><button id="pause-menu-btn" type="button" class="ghost">MAIN MENU</button></div>
+          </div>
+        </div>
+
         <div class="overlay" id="end-overlay" hidden>
-          <div class="result-panel"><span class="eyebrow">MATCH COMPLETE</span><h1 id="result-title">VICTORY</h1><p id="result-copy">You defeated the training unit.</p><button id="rematch">FIGHT AGAIN</button></div>
+          <div class="result-panel">
+            <span class="eyebrow">MATCH COMPLETE</span>
+            <h1 id="result-title">VICTORY</h1>
+            <div class="score" id="result-score">2 — 0</div>
+            <p id="result-copy"></p>
+            <div class="btn-row"><button id="rematch" type="button">FIGHT AGAIN</button><button id="menu-btn" type="button" class="ghost">MAIN MENU</button></div>
+          </div>
         </div>
       </main>
-      <footer><span>BUILT FOR THE WEB · THREE.JS</span><span>WIP BUILD 0.1.0</span></footer>
+      <footer><span>BUILT FOR THE WEB · THREE.JS</span><span>BUILD 0.2.0</span></footer>
     </div>
     <script type="module" src="/src/main.js"></script>
   </body>
