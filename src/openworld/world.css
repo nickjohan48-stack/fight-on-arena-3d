@@ -1,0 +1,66 @@
+/* Open-world HUD. Builds on style.css and ui.css (meters, banners, menus). */
+
+body.world-page { overflow: hidden; }
+body.world-page #app { padding: 0; height: 100vh; height: 100dvh; min-height: 0; }
+body.world-page #game-shell { margin: 0; width: 100%; border: 0; box-shadow: none; }
+.prompt { pointer-events: auto; cursor: pointer; }
+#vignette { position: absolute; inset: 0; pointer-events: none; z-index: 2; opacity: 0; transition: opacity .25s;
+  background: radial-gradient(ellipse at center, transparent 45%, #d4192bcc 100%); }
+#vignette.hurt { opacity: 1; transition: none; }
+#vignette.low { opacity: .55; animation: lowhp 1.2s ease-in-out infinite alternate; }
+@keyframes lowhp { to { opacity: .25; } }
+
+.w-hud { position: absolute; top: 14px; left: 14px; z-index: 3; width: min(310px, 46vw); }
+.w-card { background: #070d1acc; border: 1px solid #263753; padding: 10px 12px; backdrop-filter: blur(4px); }
+.w-heading { display: flex; justify-content: space-between; align-items: baseline; font: 800 17px 'Barlow Condensed', sans-serif; letter-spacing: .12em; color: #6cf3f0; margin-bottom: 5px; }
+.w-heading b { background: #ffd36a; color: #1a1305; padding: 1px 6px; margin-right: 7px; font-size: 13px; }
+.w-heading strong { color: #fff; font-size: 20px; }
+.xp-track { height: 4px; background: #1a2538; margin-top: 4px; }
+.xp-fill { height: 100%; width: 0; background: linear-gradient(90deg, #ffb42e, #ffd36a); transition: width .3s; }
+.w-sub { display: flex; justify-content: space-between; font: 700 9px 'Space Mono', monospace; letter-spacing: .1em; color: #7f92ae; margin-top: 5px; }
+
+.w-side { position: absolute; top: 14px; right: 14px; z-index: 3; width: 190px; display: flex; flex-direction: column; gap: 10px; align-items: flex-end; }
+.minimap-wrap { position: relative; border: 2px solid #2d4468; border-radius: 50%; overflow: hidden; width: 168px; height: 168px; box-shadow: 0 0 22px #0008; background: #0a1220; }
+#minimap { width: 100%; height: 100%; display: block; }
+.clock { position: absolute; bottom: 8px; left: 0; right: 0; text-align: center; font: 700 10px 'Space Mono', monospace; letter-spacing: .12em; color: #fff; text-shadow: 0 0 6px #000; }
+.quests { background: #070d1acc; border: 1px solid #263753; padding: 9px 11px; width: 100%; font: 600 10px 'Space Mono', monospace; color: #b9c8de; }
+.quest-title { letter-spacing: .2em; color: #ffd36a; font-size: 9px; margin-bottom: 6px; }
+.quests ul { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 4px; }
+.quests li.done { color: #6cf3d5; text-decoration: line-through; opacity: .7; }
+.quests li span { float: right; color: #7f92ae; }
+.objective { display: flex; align-items: center; gap: 8px; border-top: 1px solid #263753; padding-top: 8px; color: #fff; }
+.objective em { color: #ffd36a; font-style: normal; margin-left: auto; }
+.compass { width: 20px; height: 20px; border: 1px solid #ffd36a; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.compass i { width: 0; height: 0; border-left: 4px solid transparent; border-right: 4px solid transparent; border-bottom: 9px solid #ffd36a; transition: transform .1s linear; }
+
+.target-frame, .boss-bar { position: absolute; left: 50%; transform: translateX(-50%); z-index: 3; width: min(320px, 50vw); text-align: center; }
+.target-frame { top: 16px; }
+.boss-bar { bottom: 84px; width: min(560px, 70vw); }
+.boss-bar .t-name { color: #cdb0ff; font-size: 20px; letter-spacing: .3em; }
+.t-name { font: 800 15px 'Barlow Condensed', sans-serif; letter-spacing: .18em; color: #ffb4bf; margin-bottom: 4px; text-shadow: 0 0 8px #000; }
+.boss-fill { background: linear-gradient(90deg, #7c4dff, #c9a0ff); }
+.health-fill.boss-fill { background: linear-gradient(90deg, #7c4dff, #c9a0ff); }
+[hidden] { display: none !important; }
+
+.prompt { position: absolute; left: 50%; bottom: 150px; transform: translateX(-50%); z-index: 4; padding: 9px 18px; background: #070d1ae0; border: 1px solid #62e8ff; color: #fff; font: 700 12px 'Space Mono', monospace; letter-spacing: .14em; box-shadow: 0 0 22px #62e8ff55; }
+.toasts { position: absolute; left: 14px; top: 178px; z-index: 4; display: grid; gap: 6px; pointer-events: none; }
+.toast { background: #070d1ae0; border-left: 3px solid #ffd36a; padding: 7px 12px; font: 700 11px 'Space Mono', monospace; letter-spacing: .08em; color: #fff; animation: toastIn .3s ease-out, toastOut .4s ease-in 3.2s forwards; }
+.toast.xp { border-color: #ffd36a; color: #ffd36a; } .toast.good { border-color: #6cf3d5; } .toast.warn { border-color: #ff7895; }
+@keyframes toastIn { from { transform: translateX(-20px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes toastOut { to { opacity: 0; transform: translateY(-6px); } }
+
+.map-panel { text-align: center; }
+#big-map { width: min(80vh, 90vw); height: min(80vh, 90vw); border: 2px solid #3a5380; background: #0a1220; }
+.map-legend { margin-top: 10px; font: 700 10px 'Space Mono', monospace; letter-spacing: .1em; color: #9fb2cf; display: flex; gap: 14px; justify-content: center; }
+.l-camp { color: #e8553b; } .l-shrine { color: #62e8ff; } .l-boss { color: #b78bff; } .l-obj { color: #ffd36a; }
+.dead-overlay { background: #05070dd0; animation: fadeIn .8s; }
+@keyframes fadeIn { from { opacity: 0; } }
+.corner-btns { position: absolute; right: 14px; bottom: 14px; z-index: 5; }
+.look-pad { position: absolute; top: 0; right: 0; width: 55%; height: 55%; z-index: 5; touch-action: none; }
+body.is-touch .look-pad:not([hidden]) { display: block; }
+body.is-touch .w-side { width: 130px; } body.is-touch .minimap-wrap { width: 112px; height: 112px; } body.is-touch .quests { display: none; }
+body.is-touch .toasts { top: 124px; }
+.world-page .title-overlay { background: radial-gradient(ellipse at 50% 40%, #050913b0, #050913f0); }
+.t-lock { right: 70px; bottom: 170px; width: 52px; height: 52px; border-color: #ff9bb0; }
+.t-sprint { right: 0; bottom: 120px; width: 52px; height: 52px; border-color: #b9f27a; }
+@media (max-width: 700px) { .w-hud { width: 52vw; } .w-card { padding: 7px 9px; } .boss-bar { bottom: 8px; } .prompt { bottom: 220px; } }
