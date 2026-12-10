@@ -29,6 +29,7 @@ export class WorldInput {
     this.canvas = canvasTarget;
     this.locked = false;
     this.enabled = true;
+    this.touchMode = false; // set on phones/tablets: ignore the mouse events browsers emulate from taps
 
     window.addEventListener('keydown', (e) => {
       if (PREVENT.has(e.code)) e.preventDefault();
@@ -43,8 +44,7 @@ export class WorldInput {
 
     if (canvasTarget) {
       canvasTarget.addEventListener('mousedown', (e) => {
-        if (!this.enabled) return;
-        if (e.pointerType === 'touch') return;
+        if (!this.enabled || this.touchMode) return;
         if (!this.locked && canvasTarget.requestPointerLock) canvasTarget.requestPointerLock();
         this.mouseHeld.add(e.button);
         if (e.button === 0) this.edges.add('light');
@@ -53,7 +53,7 @@ export class WorldInput {
       window.addEventListener('mouseup', (e) => this.mouseHeld.delete(e.button));
       canvasTarget.addEventListener('contextmenu', (e) => e.preventDefault());
       window.addEventListener('mousemove', (e) => {
-        if (!this.locked) return;
+        if (!this.locked || this.touchMode) return;
         this.addLook(e.movementX || 0, e.movementY || 0);
       });
       if (typeof document !== 'undefined' && document.addEventListener) {

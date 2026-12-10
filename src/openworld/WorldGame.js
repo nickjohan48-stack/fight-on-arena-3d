@@ -10,13 +10,14 @@ import { createTerrain, mulberry32 } from './terrain.js';
 import { createWorld3D } from './world3d.js';
 import { WorldInput } from './worldInput.js';
 import { createWorldTouchControls } from './touch.js';
+import { initMobileShell } from '../mobile.js';
 import { Progress, maxHpForLevel, damageScaleForLevel, CAMPS_NEEDED } from './progression.js';
 import { EnemyAgent, EnemyManager } from './enemies.js';
 import { createCameraRig, orbit, updateRig, worldMove, pickLockTarget } from './cameraRig.js';
 import { skyState, formatClock } from './dayNight.js';
 import { Minimap } from './minimap.js';
 import { WorldHud } from './worldHud.js';
-import { CAMPS, SHRINES, BOSS, ROAMERS, WORLD_RADIUS, DAY_LENGTH, UPDATE_RADIUS } from './config.js';
+import { CAMPS, SHRINES, BOSS, ROAMERS, WORLD_RADIUS, DAY_LENGTH } from './config.js';
 
 const PLAYER_COLOR = 0x35e4e8;
 const ENEMY_COLOR = 0xff9b3d;
@@ -154,7 +155,8 @@ export class WorldGame {
     window.addEventListener('beforeunload', () => this.save());
 
     if (this.touch) {
-      document.body.classList.add('is-touch');
+      this.input.touchMode = true;
+      initMobileShell({ onPause: () => this.togglePause(), onMap: () => this.toggleMap() });
       createWorldTouchControls(document.querySelector('#touch'), document.querySelector('#look-pad'), this.input);
     }
   }
@@ -309,7 +311,7 @@ export class WorldGame {
     player.update(dt, pIntent, this.facingTarget(w, pIntent), events);
 
     // --- enemies
-    const results = this.enemies.update(dt, player, events);
+    const results = this.enemies.update(dt, player, events, this.stage.quality.updateRadius);
     this.separateAll();
     this.handleEvents(events);
     this.processResults(results);
@@ -642,7 +644,7 @@ export class WorldGame {
       const f = a.fighter; const m = this.models.get(f);
       if (a.dead) a.deadTime = (a.deadTime ?? 0) + dt;
       const dist = Math.hypot(f.x - p.x, f.z - p.z);
-      const show = dist < UPDATE_RADIUS + 25 && !(a.dead && a.deadTime > 6);
+      const show = dist < this.stage.quality.updateRadius + 25 && !(a.dead && a.deadTime > 6);
       m.root.visible = show; m.ground.visible = show;
       if (!show) continue;
       m.ring.visible = a === this.lock;

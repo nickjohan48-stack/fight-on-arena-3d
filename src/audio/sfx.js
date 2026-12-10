@@ -16,7 +16,7 @@ export class Sfx {
 
   unlock() {
     if (this.ctx) {
-      if (this.ctx.state === 'suspended') this.ctx.resume();
+      if (this.ctx.state !== 'running') this.ctx.resume();
       return;
     }
     const AudioCtx = window.AudioContext || window.webkitAudioContext;

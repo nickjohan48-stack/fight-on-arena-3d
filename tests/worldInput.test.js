@@ -104,3 +104,15 @@ test('touch input works through the same calls the on-screen controls use', () =
   input.addLook(30, -10);
   assert.deepEqual(input.consumeLook(), { x: 30, y: -10 });
 });
+
+test('on touch devices, mouse events emulated from taps are ignored (no accidental punches)', () => {
+  const canvas = fakeCanvas();
+  const input = new WorldInput(canvas);
+  input.touchMode = true;
+  canvas.h.mousedown({ button: 0, preventDefault() {} });
+  assert.equal(canvas.asked, undefined, 'must not try to capture the pointer');
+  assert.equal(input.sample().intent.attack, null);
+  input.locked = true;
+  listeners.mousemove.forEach((f) => f({ movementX: 40, movementY: 40 }));
+  assert.deepEqual(input.consumeLook(), { x: 0, y: 0 });
+});

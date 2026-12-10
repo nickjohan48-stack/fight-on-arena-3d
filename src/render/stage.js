@@ -3,11 +3,13 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { getQuality } from './quality.js';
 
 const BASE_FOV = 46;
 
 // The film set: scene, camera, renderer, bloom glow and the follow-camera.
 export function createStage(mount) {
+  const quality = getQuality();
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x060a15);
   scene.fog = new THREE.Fog(0x060a15, 28, 90);
@@ -15,10 +17,10 @@ export function createStage(mount) {
   const camera = new THREE.PerspectiveCamera(BASE_FOV, 1, 0.1, 200);
   camera.position.set(0, 7, 13);
 
-  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+  const renderer = new THREE.WebGLRenderer({ antialias: quality.antialias, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, quality.maxPixelRatio));
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = quality.softShadows ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
   mount.appendChild(renderer.domElement);
@@ -26,14 +28,22 @@ export function createStage(mount) {
   // Bloom makes neon lights glow. If anything about it fails, plain rendering is used.
   let composer = null;
   try {
+    if (!quality.bloom) throw new Error('bloom skipped on the light quality profile');
     composer = new EffectComposer(renderer);
     composer.addPass(new RenderPass(scene, camera));
     const bloom = new UnrealBloomPass(new THREE.Vector2(512, 512), 0.5, 0.55, 0.82);
     composer.addPass(bloom);
     composer.addPass(new OutputPass());
   } catch (error) {
-    console.warn('Bloom disabled:', error);
+    if (quality.bloom) console.warn('Bloom disabled:', error);
     composer = null;
+  }
+
+  // Phones sometimes lose the GPU context (switching apps, low memory). Reload to recover.
+  const canvas = renderer.domElement;
+  if (canvas.addEventListener) {
+    canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); });
+    canvas.addEventListener('webglcontextrestored', () => { window.location.reload(); });
   }
 
   // Camera rig state.
@@ -114,5 +124,5 @@ export function createStage(mount) {
     else renderer.render(scene, camera);
   }
 
-  return { scene, camera, renderer, resize, updateCamera, placeCamera, render, addShake, kickFov };
+  return { scene, camera, renderer, resize, updateCamera, placeCamera, render, addShake, kickFov, quality };
 }

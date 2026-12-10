@@ -86,6 +86,27 @@ src/openworld/
 
 The fighter, combat, AI, model and sound code from the arena mode is shared. The fighter gained optional terrain, sprint and walkability support that does not change the arena game.
 
+
+## Playing on a phone or tablet
+
+Both modes work on touch screens: an on-screen stick and buttons, drag-to-look in the open world, and small pause / map / sound / fullscreen buttons. Turn the phone sideways.
+
+**Try it on your phone while developing:**
+
+```bash
+npm run dev:phone     # same as npm run dev, but reachable from other devices
+```
+
+Keep the phone and computer on the same Wi-Fi, then open the "Network" address the terminal prints (for example `http://192.168.1.23:5173/world.html`) on the phone. If it will not load, allow Node through your computer's firewall.
+
+**Share it with anyone:** deploy the `dist/` folder (`npm run build`) to any static host (Vercel, Netlify, GitHub Pages) and open the link on the phone.
+
+Notes:
+
+- Phones automatically use a lighter graphics profile (no bloom glow, smaller shadows, fewer trees, lower resolution). Add `?quality=high` to the address to force full quality, or `?quality=low` on a computer to test the light profile.
+- Android: tap the fullscreen button to hide the browser bars; the game then locks to landscape. iPhone has no fullscreen API for web pages, so use Share, then Add to Home Screen, and launch it from the home screen.
+- Browsers only play audio after a tap, so the sound starts when you press the start button.
+
 ## Project structure
 
 ```

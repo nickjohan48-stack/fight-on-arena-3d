@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { WORLD_HALF, WATER_LEVEL, WORLD_SEED, CAMPS, SHRINES, BOSS, TOWER } from './config.js';
 import { terrainColor, fbm, mulberry32 } from './terrain.js';
 import { scatterTrees, scatterRocks, scatterFlowers, villageHouses } from './placement.js';
+import { getQuality } from '../render/quality.js';
 
 // -----------------------------------------------------------------------------
 // Builds everything you see in the open world: terrain, water, sky, forests and
@@ -13,8 +14,8 @@ const mat = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness
 const mesh = (g, m, shadow = true) => { const x = new THREE.Mesh(g, m); x.castShadow = shadow; x.receiveShadow = true; return x; };
 const glow = (hex, k = 1.8) => new THREE.MeshBasicMaterial({ color: new THREE.Color(hex).multiplyScalar(k), toneMapped: false });
 
-function buildTerrainMesh(terrain) {
-  const SEG = 230; const size = WORLD_HALF * 2;
+function buildTerrainMesh(terrain, SEG) {
+  const size = WORLD_HALF * 2;
   const geo = new THREE.PlaneGeometry(size, size, SEG, SEG);
   geo.rotateX(-Math.PI / 2);
   const pos = geo.attributes.position;
@@ -72,12 +73,13 @@ function instanced(geometry, material, items, place, colorOf = null) {
 }
 
 export function createWorld3D(scene, terrain) {
+  const q = getQuality();
   const group = new THREE.Group();
   scene.add(group);
   const animated = []; // { fn(t, dt, night) }
 
   // ---------------------------------------------------------------- ground and water
-  const ground = buildTerrainMesh(terrain);
+  const ground = buildTerrainMesh(terrain, q.terrainSegments);
   group.add(ground);
 
   const ripple = rippleTexture();
@@ -93,7 +95,7 @@ export function createWorld3D(scene, terrain) {
   scene.add(hemi);
   const sun = new THREE.DirectionalLight(0xfff0d8, 3);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.mapSize.set(q.shadowMap, q.shadowMap);
   const ext = 46;
   sun.shadow.camera.left = -ext; sun.shadow.camera.right = ext; sun.shadow.camera.top = ext; sun.shadow.camera.bottom = -ext;
   sun.shadow.camera.near = 5; sun.shadow.camera.far = 220;
@@ -119,7 +121,7 @@ export function createWorld3D(scene, terrain) {
   const clouds = [];
   const cloudMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9, fog: false, depthWrite: false });
   const rngC = mulberry32(55);
-  for (let i = 0; i < 16; i += 1) {
+  for (let i = 0; i < q.clouds; i += 1) {
     const c = new THREE.Group();
     for (let k = 0; k < 4; k += 1) {
       const puff = new THREE.Mesh(new THREE.SphereGeometry(10 + rngC() * 8, 8, 6), cloudMat);
@@ -130,7 +132,7 @@ export function createWorld3D(scene, terrain) {
   }
 
   // ---------------------------------------------------------------- vegetation and rocks
-  const trees = scatterTrees(terrain, 1100);
+  const trees = scatterTrees(terrain, q.trees);
   const pines = trees.filter((t) => t.pine); const rounds = trees.filter((t) => !t.pine);
   const greenPine = [new THREE.Color(0x2f6b3a), new THREE.Color(0x3a7d45), new THREE.Color(0x275a34)];
   const pickG = (c, it, i) => c.copy(greenPine[i % 3]).multiplyScalar(0.85 + ((i * 37) % 10) / 40);
@@ -145,11 +147,11 @@ export function createWorld3D(scene, terrain) {
     instanced(new THREE.IcosahedronGeometry(1.7, 1), mat(0xffffff), rounds, place(3.5),
       (c, it, i) => c.setHSL(0.24 + ((i * 13) % 10) / 120, 0.5, 0.33 + ((i * 7) % 10) / 80))
   );
-  const rocks = scatterRocks(terrain, 260);
+  const rocks = scatterRocks(terrain, q.rocks);
   group.add(instanced(new THREE.DodecahedronGeometry(1, 0), mat(0xffffff), rocks,
     (d, r) => { d.position.set(r.x, r.y + 0.2 * r.scale, r.z); d.rotation.set(r.tilt, r.rot, r.tilt * 0.5); d.scale.set(r.scale, r.scale * 0.7, r.scale); },
     (c, r, i) => c.setHSL(0.08, 0.05, 0.36 + ((i * 11) % 10) / 60)));
-  const flowers = scatterFlowers(terrain, 700);
+  const flowers = scatterFlowers(terrain, q.flowers);
   group.add(instanced(new THREE.OctahedronGeometry(0.17, 0), new THREE.MeshBasicMaterial({ color: 0xffffff }), flowers,
     (d, f) => { d.position.set(f.x, f.y + 0.22, f.z); d.scale.setScalar(f.scale); },
     (c, f) => c.setHex(f.color)));

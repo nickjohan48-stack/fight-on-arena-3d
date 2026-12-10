@@ -1,0 +1,48 @@
+/* Phone and tablet support. Everything here only applies when body has .is-touch. */
+
+html, body { overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
+canvas { touch-action: none; }
+body.is-touch { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+body.is-touch button { touch-action: manipulation; }
+
+/* Use the whole screen: no frame, header or footer. */
+body.is-touch #app { padding: 0; height: 100vh; height: 100dvh; min-height: 0; }
+body.is-touch #game-shell { margin: 0; width: 100%; border: 0; box-shadow: none; }
+body.is-touch footer, body.is-touch .topbar { display: none; }
+
+/* Small button column: pause, map, sound, fullscreen. */
+.touch-top { display: none; position: absolute; z-index: 8; top: 96px; right: max(10px, env(safe-area-inset-right)); flex-direction: column; gap: 8px; }
+body.is-touch .touch-top { display: flex; }
+.touch-top .tt-btn, .touch-top .icon-btn {
+  width: 42px; height: 42px; padding: 0; display: grid; place-items: center; border-radius: 10px;
+  border: 1px solid #3a4f70; background: #0b1424d9; color: #dce8fa; font: 800 11px 'Barlow Condensed', sans-serif; letter-spacing: .05em;
+}
+.touch-top .icon-btn { font-size: 8px; line-height: 1.1; }
+.touch-top button:active { background: #43dce8; color: #071018; }
+.touch-top [hidden] { display: none !important; }
+
+/* Notches and rounded corners. */
+body.is-touch .stick { left: max(22px, env(safe-area-inset-left)); bottom: max(26px, env(safe-area-inset-bottom)); width: 138px; height: 138px; }
+body.is-touch .pad { right: max(14px, env(safe-area-inset-right)); bottom: max(20px, env(safe-area-inset-bottom)); }
+body.is-touch .tbtn { width: 70px; height: 70px; font-size: 12px; }
+body.is-touch .t-jump, body.is-touch .t-dash, body.is-touch .t-block, body.is-touch .t-lock, body.is-touch .t-sprint { width: 58px; height: 58px; }
+body.is-touch .hud, body.is-touch .w-hud { left: max(10px, env(safe-area-inset-left)); }
+body.is-touch .w-side { right: max(10px, env(safe-area-inset-right)); }
+
+/* "Rotate your phone" hint (portrait only). */
+.rotate-hint { display: none; position: absolute; z-index: 20; top: 0; left: 0; right: 0; padding: 10px 14px; gap: 12px; align-items: center; justify-content: center;
+  background: #ffd36af0; color: #1a1305; font: 700 12px 'Space Mono', monospace; letter-spacing: .06em; text-align: center; }
+.rotate-hint button { border: 0; background: #1a1305; color: #ffd36a; padding: 6px 12px; font: 700 11px 'Space Mono', monospace; }
+@media (orientation: portrait) { body.is-touch .rotate-hint:not(.dismissed) { display: flex; } }
+
+.ios-tip { display: none; }
+body.is-touch.no-fullscreen .ios-tip { display: block; }
+body.is-touch .title-panel { padding: 12px; max-height: 100%; overflow: auto; }
+body.is-touch .title-panel h1 { font-size: clamp(44px, 14vh, 100px); }
+body.is-touch .tagline { margin-bottom: 12px; }
+
+@media (max-height: 520px) and (orientation: landscape) {
+  body.is-touch .touch-top { top: 84px; }
+  body.is-touch .tbtn { width: 62px; height: 62px; }
+  body.is-touch .t-jump, body.is-touch .t-dash, body.is-touch .t-block, body.is-touch .t-lock, body.is-touch .t-sprint { width: 52px; height: 52px; }
+}

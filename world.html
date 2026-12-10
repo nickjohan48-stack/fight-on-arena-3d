@@ -2,7 +2,11 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="theme-color" content="#080b14" />
     <title>FIGHT ON — Open World</title>
     <meta name="description" content="An open-world 3D fighting adventure: explore a procedural valley, break bandit camps and face The Warden." />
   </head>
@@ -53,6 +57,12 @@
         </div>
 
         <div id="touch" class="touch" hidden></div>
+        <div class="touch-top" id="touch-top">
+          <button id="pause-btn" class="tt-btn" type="button" aria-label="Pause">❚❚</button>
+          <button id="map-btn" class="tt-btn" type="button" aria-label="Map">MAP</button>
+          <button id="fs-btn" class="tt-btn" type="button" aria-label="Fullscreen">⛶</button>
+        </div>
+        <div class="rotate-hint" id="rotate-hint"><span>Rotate your phone sideways for the best view</span><button id="rotate-close" type="button">OK</button></div>
         <div id="look-pad" class="look-pad" hidden></div>
 
         <div class="overlay" id="map-overlay" hidden>
@@ -78,6 +88,7 @@
               <div><b>RIGHT-CLICK / Q</b><span>Hold to block</span></div>
               <div><b>TAB · F · M</b><span>Lock-on · Rest · Map</span></div>
             </div>
+            <div class="pad-note ios-tip">iPhone tip: tap Share, then Add to Home Screen, to play fullscreen.</div>
             <div class="pad-note">Gamepad: sticks move/look · X punch · Y kick · B special · A jump · LB block · RB dodge · L3 sprint · R3 lock-on · D-pad up rest</div>
             <div class="pad-note"><a href="/">← Back to the arena fighter</a></div>
           </div>

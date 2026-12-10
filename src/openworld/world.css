@@ -64,3 +64,6 @@ body.is-touch .toasts { top: 124px; }
 .t-lock { right: 70px; bottom: 170px; width: 52px; height: 52px; border-color: #ff9bb0; }
 .t-sprint { right: 0; bottom: 120px; width: 52px; height: 52px; border-color: #b9f27a; }
 @media (max-width: 700px) { .w-hud { width: 52vw; } .w-card { padding: 7px 9px; } .boss-bar { bottom: 8px; } .prompt { bottom: 220px; } }
+
+/* Phone: the button column sits under the mini-map. */
+body.is-touch .world-shell .touch-top { top: 136px; }

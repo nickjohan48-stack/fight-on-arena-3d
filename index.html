@@ -2,8 +2,12 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="theme-color" content="#080b14" />
+
     <meta name="description" content="Fight On: Arena 3D — a browser-based 3D combat prototype." />
     <title>FIGHT ON // ARENA 3D</title>
   </head>
@@ -51,6 +55,11 @@
         </div>
 
         <div id="touch" class="touch" hidden></div>
+        <div class="touch-top" id="touch-top">
+          <button id="pause-btn" class="tt-btn" type="button" aria-label="Pause">❚❚</button>
+          <button id="fs-btn" class="tt-btn" type="button" aria-label="Fullscreen">⛶</button>
+        </div>
+        <div class="rotate-hint" id="rotate-hint"><span>Rotate your phone sideways for the best view</span><button id="rotate-close" type="button">OK</button></div>
 
         <div class="overlay title-overlay" id="title-overlay">
           <div class="title-panel">
@@ -74,6 +83,7 @@
               <div><b>P / ESC</b><span>Pause</span></div>
             </div>
             <div class="pad-note"><a href="/world.html" style="color:#6cf3d5">▶ NEW: OPEN WORLD MODE — explore, level up, fight bosses</a></div>
+            <div class="pad-note ios-tip">iPhone tip: tap Share, then Add to Home Screen, to play fullscreen.</div>
             <div class="pad-note">Gamepad: stick move · X punch · Y kick · B special · A jump · LB block · RB dash</div>
           </div>
         </div>

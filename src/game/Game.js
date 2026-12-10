@@ -7,6 +7,7 @@ import { Hud } from '../ui/hud.js';
 import { Sfx } from '../audio/sfx.js';
 import { Input } from '../input/input.js';
 import { createTouchControls, isTouchDevice } from '../input/touch.js';
+import { initMobileShell } from '../mobile.js';
 import { Fighter, separate, NO_INTENT } from './fighter.js';
 import { resolveAttack } from './resolve.js';
 import { Match, decideTimeUp } from './match.js';
@@ -107,7 +108,9 @@ export class Game {
     const touchRoot = q('#touch');
     if (touchRoot && isTouchDevice()) {
       createTouchControls(touchRoot, this.input);
-      document.body.classList.add('is-touch');
+      initMobileShell({ onPause: () => this.togglePause() });
+      const start = q('#start-btn');
+      if (start) start.textContent = 'TAP TO FIGHT';
     }
   }
 
