@@ -98,10 +98,21 @@ export function createStage(mount) {
     }
   }
 
+  // Used by the open world, which runs its own third-person camera rig.
+  function placeCamera(dt, pos, look) {
+    shake = Math.max(0, shake - dt * 2.6);
+    fovKick = Math.max(0, fovKick - dt * 22);
+    const s = shake * shake * 0.5;
+    camera.position.set(pos.x + (Math.random() - 0.5) * s, pos.y + (Math.random() - 0.5) * s, pos.z + (Math.random() - 0.5) * s);
+    camera.lookAt(look.x, look.y, look.z);
+    const fov = BASE_FOV - fovKick;
+    if (Math.abs(camera.fov - fov) > 0.01) { camera.fov = fov; camera.updateProjectionMatrix(); }
+  }
+
   function render(dt) {
     if (composer) composer.render(dt);
     else renderer.render(scene, camera);
   }
 
-  return { scene, camera, renderer, resize, updateCamera, render, addShake, kickFov };
+  return { scene, camera, renderer, resize, updateCamera, placeCamera, render, addShake, kickFov };
 }

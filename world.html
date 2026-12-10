@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>FIGHT ON — Open World</title>
+    <meta name="description" content="An open-world 3D fighting adventure: explore a procedural valley, break bandit camps and face The Warden." />
+  </head>
+  <body class="world-page">
+    <div id="app">
+      <main id="game-shell" class="world-shell">
+        <div id="scene"></div>
+        <div id="fx-layer" aria-hidden="true"></div>
+        <div id="vignette"></div>
+
+        <section class="w-hud" aria-label="Player status">
+          <div class="w-card">
+            <div class="w-heading"><span><b id="w-level">LV 1</b> KAI</span><strong id="w-hp-label">100</strong></div>
+            <div class="health-track"><div id="w-ghost" class="health-ghost"></div><div id="w-hp" class="health-fill player-fill"></div></div>
+            <div class="mini-track"><div id="w-stam" class="stamina-fill"></div></div>
+            <div class="energy-track"><div id="w-energy" class="energy-fill player-energy"></div></div>
+            <div class="xp-track"><div id="w-xp" class="xp-fill"></div></div>
+            <div class="w-sub"><span id="w-xp-label">0 / 75 XP</span><span id="w-state">READY</span></div>
+          </div>
+        </section>
+
+        <section class="w-side">
+          <div class="minimap-wrap"><canvas id="minimap" width="168" height="168"></canvas><div class="clock" id="clock">06:00</div></div>
+          <div class="quests">
+            <div class="quest-title">OBJECTIVES</div>
+            <ul id="quest-list"></ul>
+            <div class="objective"><span id="compass" class="compass"><i id="compass-arrow"></i></span><span id="objective-text">Explore</span><em id="objective-dist"></em></div>
+          </div>
+        </section>
+
+        <div id="target-frame" class="target-frame" hidden>
+          <div class="t-name" id="t-name">BANDIT</div>
+          <div class="health-track"><div id="t-ghost" class="health-ghost"></div><div id="t-hp" class="health-fill enemy-fill"></div></div>
+        </div>
+        <div id="boss-bar" class="boss-bar" hidden>
+          <div class="t-name">THE WARDEN</div>
+          <div class="health-track"><div id="b-ghost" class="health-ghost"></div><div id="b-hp" class="health-fill boss-fill"></div></div>
+        </div>
+
+        <div class="combo" id="combo"></div>
+        <div class="center-message" id="message"></div>
+        <div class="prompt" id="prompt" hidden></div>
+        <div class="toasts" id="toasts"></div>
+
+        <div class="bottom-hud" id="hints">
+          <div class="controls-hint"><b>WASD</b> MOVE <b>SHIFT</b> SPRINT <b>SPACE</b> JUMP <b>E</b> DODGE <b>MOUSE</b> LOOK</div>
+          <div class="action-hint"><b>CLICK/J</b> PUNCH <b>K</b> KICK <b>L</b> SPECIAL <b>RIGHT-CLICK/Q</b> BLOCK <b>TAB</b> LOCK-ON <b>F</b> REST <b>M</b> MAP</div>
+        </div>
+
+        <div id="touch" class="touch" hidden></div>
+        <div id="look-pad" class="look-pad" hidden></div>
+
+        <div class="overlay" id="map-overlay" hidden>
+          <div class="map-panel"><canvas id="big-map" width="640" height="640"></canvas><div class="map-legend"><span class="l-camp">■ Camp</span><span class="l-shrine">● Shrine</span><span class="l-boss">◆ Warden</span><span class="l-obj">○ Objective</span> <em>M to close</em></div></div>
+        </div>
+
+        <div class="overlay title-overlay" id="title-overlay">
+          <div class="title-panel">
+            <span class="eyebrow">OPEN WORLD FIGHTING ADVENTURE</span>
+            <h1>FIGHT <em>ON</em></h1>
+            <p class="tagline">Explore the valley. Break the bandit camps. Face The Warden.</p>
+            <div class="btn-row">
+              <button id="continue-btn" class="primary" type="button" hidden>CONTINUE</button>
+              <button id="new-btn" class="primary" type="button">NEW GAME</button>
+            </div>
+            <div class="keys-grid">
+              <div><b>WASD</b><span>Move (camera relative)</span></div>
+              <div><b>MOUSE / ARROWS</b><span>Look around</span></div>
+              <div><b>SHIFT</b><span>Sprint</span></div>
+              <div><b>SPACE / E</b><span>Jump / dodge</span></div>
+              <div><b>CLICK / J</b><span>Punch (chain 3)</span></div>
+              <div><b>K · L</b><span>Kick · Special</span></div>
+              <div><b>RIGHT-CLICK / Q</b><span>Hold to block</span></div>
+              <div><b>TAB · F · M</b><span>Lock-on · Rest · Map</span></div>
+            </div>
+            <div class="pad-note">Gamepad: sticks move/look · X punch · Y kick · B special · A jump · LB block · RB dodge · L3 sprint · R3 lock-on · D-pad up rest</div>
+            <div class="pad-note"><a href="/">← Back to the arena fighter</a></div>
+          </div>
+        </div>
+
+        <div class="overlay" id="pause-overlay" hidden>
+          <div class="result-panel"><span class="eyebrow">PAUSED</span><h1>PAUSE</h1>
+            <div class="btn-row"><button id="resume-btn" type="button">RESUME</button><button id="quit-btn" type="button" class="ghost">SAVE &amp; QUIT TO TITLE</button></div></div>
+        </div>
+        <div class="overlay dead-overlay" id="dead-overlay" hidden><div class="result-panel"><h1 class="lose">YOU FELL</h1><p>Returning to your last shrine…</p></div></div>
+        <div class="corner-btns"><button id="mute-btn" class="icon-btn" type="button">SOUND ON</button></div>
+      </main>
+    </div>
+    <script type="module" src="/src/openworld/main.js"></script>
+  </body>
+</html>

@@ -120,7 +120,7 @@ export function createFighterModel(style) {
   const root = new THREE.Group();
   const visual = new THREE.Group();
   root.add(visual);
-  const scale = variant === 'rival' ? 1.06 : 1;
+  const scale = style.scale ?? (variant === 'rival' ? 1.06 : 1);
   visual.scale.setScalar(scale);
 
   const hips = new THREE.Group(); hips.position.y = 0.98; visual.add(hips);
@@ -147,9 +147,9 @@ export function createFighterModel(style) {
 
   const wobble = []; // parts that trail behind when moving
 
-  if (variant === 'hero') {
-    // Spiky hair tufts and a flowing scarf.
-    for (let i = 0; i < 5; i += 1) {
+  if (variant === 'hero' || variant === 'bandit') {
+    // Spiky hair tufts (hero only) and a flowing scarf.
+    for (let i = 0; variant === 'hero' && i < 5; i += 1) {
       const tuft = mesh(new THREE.ConeGeometry(0.07, 0.22, 5), accentMat, false);
       tuft.position.set((i - 2) * 0.1, 0.43, -0.04 - Math.abs(i - 2) * 0.02);
       tuft.rotation.z = (i - 2) * -0.25; tuft.rotation.x = -0.3;
@@ -279,6 +279,12 @@ export function createFighterModel(style) {
         target.hipsY -= Math.abs(sw) * 0.03 * s;
         target.aAx += Math.sin(state.walkPhase + Math.PI) * 0.06 * s;
       }
+      if (f.sprinting) {
+        target.spX += 0.32; target.hdX -= 0.15;
+        target.aAx = -0.35 + Math.sin(state.walkPhase) * 0.7; target.aBx = -0.35 - Math.sin(state.walkPhase) * 0.7;
+        target.eAx = -1.3; target.eBx = -1.3;
+        target.tAx += Math.sin(state.walkPhase) * 0.35; target.tBx -= Math.sin(state.walkPhase) * 0.35;
+      }
       if (f.dashTimer > 0) {
         target.tAx = -0.9; target.kAx = 0.6; target.tBx = 0.8; target.kBx = 0.9;
         target.spX += 0.25;
@@ -288,7 +294,7 @@ export function createFighterModel(style) {
   }
 
   function update(dt, t, f) {
-    state.walkPhase += dt * (3 + f.speed * 7);
+    state.walkPhase += dt * (3 + f.speed * 7) * (f.sprinting ? 1.5 : 1);
 
     // Lean toward the direction of travel (converted to the fighter's own axes).
     const dirX = f.dashTimer > 0 ? f.dashX : f.moveX;
@@ -340,15 +346,16 @@ export function createFighterModel(style) {
     // Place the model.
     root.position.set(f.x, f.y, f.z);
     root.rotation.y = f.facing;
-    ground.position.set(f.x, 0, f.z);
-    const height = Math.min(1, f.y / 1.6);
+    const floor = f.floor ?? 0;
+    ground.position.set(f.x, floor, f.z);
+    const height = Math.min(1, Math.max(0, f.y - floor) / 1.6);
     blob.scale.setScalar(1 - height * 0.45);
     blob.material.opacity = 0.4 - height * 0.2;
     ring.rotation.z += dt * 0.8;
   }
 
   return {
-    root, ground, update,
+    root, ground, ring, update,
     flash(v = 1) { state.flash = v; },
     setVictory(v) { state.victory = v; },
     reset() {
@@ -360,6 +367,9 @@ export function createFighterModel(style) {
 }
 
 export const FIGHTER_STYLES = {
+  bandit: { body: 0x6a4a30, dark: 0x1c1511, skin: 0xd9b99a, accent: 0xff9b3d, variant: 'bandit' },
+  brute: { body: 0x5b2b2b, dark: 0x180e0e, skin: 0xc9a58f, accent: 0xff6a3d, variant: 'rival', scale: 1.32 },
+  warden: { body: 0x2f2a55, dark: 0x0e0b1c, skin: 0xb9b3d4, accent: 0xb78bff, variant: 'rival', scale: 1.6 },
   kai: { body: 0x1f5a73, dark: 0x0f1c2c, skin: 0xd6dde6, accent: 0x35e4e8, variant: 'hero' },
   vex: { body: 0x7a2c4d, dark: 0x1a0f1c, skin: 0xcdb7bd, accent: 0xff527e, variant: 'rival' }
 };

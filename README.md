@@ -35,6 +35,57 @@ Your fighter always faces the opponent, so movement is simple: walk toward them,
 - Landing and taking hits fills the **energy** meter; at 50 you can unleash the **special**.
 - Three CPU difficulties: Easy, Normal and Hard.
 
+
+## Open World mode (new)
+
+Open `/world.html` (or use the link on the arena title screen). Explore a procedurally generated valley, fight roaming bandits, break camps, level up and take on a boss.
+
+```bash
+npm run dev      # then visit /world.html
+```
+
+| Action | Keyboard / mouse | Gamepad | Touch |
+| --- | --- | --- | --- |
+| Move (camera-relative) | WASD | Left stick | On-screen stick |
+| Look | Mouse (click to capture) or arrow keys | Right stick | Drag the right side |
+| Sprint | Shift (hold) | L3 | RUN |
+| Jump / dodge | Space / E | A / RB | JUMP / DASH |
+| Punch (chain of 3) / Kick / Special | Click or J / K / L | X / Y / B | PUNCH / KICK / SPECIAL |
+| Block (hold) | Right-click or Q | LB | BLOCK |
+| Lock on to an enemy | Tab or middle-click | R3 | LOCK |
+| Rest at a shrine (heal + checkpoint + save) | F | D-pad up | Tap the prompt |
+| Map / pause / sound | M / Esc / N | - | - |
+
+What is in the world:
+
+- A 320-unit valley with hills, mountains, lakes, a coast, forests, rocks and flowers, all generated from one seed, plus a village, a stone circle, a tower and a hilltop temple.
+- A full day and night cycle (sun, moon, stars, firelit camps, glowing windows at night).
+- 4 bandit camps, wandering bandits, tougher brutes, and the boss, **The Warden**. Enemies sleep until you get close, rally their camp, chase you, and give up and return home if you escape.
+- Lock-on camera, sprint, dodge and the same combat as the arena mode (combos, blocking, guard break, specials).
+- Experience and 10 levels (more health and damage), health orbs, three shrines that heal and save, three quests and a compass.
+- Autosave to the browser (Continue / New Game on the title screen).
+
+### Open-world code layout
+
+```
+world.html
+src/openworld/
+  config.js          world size, landmarks, camps, tuning
+  terrain.js         seeded terrain, walkability (pure maths, tested)
+  placement.js       where trees, rocks, flowers and houses go (tested)
+  dayNight.js        sun, moon, sky colours (tested)
+  progression.js     XP, levels, quests, save and load (tested)
+  enemies.js         enemy types and behaviour: idle, alert, chase, return (tested)
+  cameraRig.js       third-person camera, lock-on, terrain collision (tested)
+  worldInput.js      keyboard, mouse, gamepad and touch controls (tested)
+  world3d.js         builds the 3D world (terrain, sky, forests, camps, temple)
+  minimap.js         mini-map and full map
+  worldHud.js        HUD, banners, toasts
+  WorldGame.js       the game controller
+```
+
+The fighter, combat, AI, model and sound code from the arena mode is shared. The fighter gained optional terrain, sprint and walkability support that does not change the arena game.
+
 ## Project structure
 
 ```

@@ -75,11 +75,11 @@ export class CpuBrain {
     // Attack decisions.
     if (this.thinkTimer <= 0 && !intent.block && !self.attack) {
       this.thinkTimer = (1.05 - d.aggression * 0.6) * (0.5 + rng());
-      const canSpecial = self.energy >= ATTACKS.special.energyCost && dist < ATTACKS.special.range - 0.2;
+      const canSpecial = d.allowSpecial !== false && self.energy >= ATTACKS.special.energyCost && dist < ATTACKS.special.range - 0.2;
       if (dist <= 2.1 || canSpecial) {
         if (rng() < d.aggression + 0.25) {
           if (canSpecial && rng() < 0.5 + d.aggression * 0.3) intent.attack = 'special';
-          else if (dist <= 2.1) intent.attack = rng() < 0.28 + d.aggression * 0.1 ? 'heavy' : 'light';
+          else if (dist <= 2.1) intent.attack = rng() < (d.heavyBias ?? 0.28) + d.aggression * 0.1 ? 'heavy' : 'light';
         }
       }
     }

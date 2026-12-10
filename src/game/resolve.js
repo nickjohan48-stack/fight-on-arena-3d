@@ -27,7 +27,8 @@ export function resolveAttack(attacker, defender, events) {
   const nx = dist > 0.001 ? dx / dist : Math.sin(attacker.facing);
   const nz = dist > 0.001 ? dz / dist : Math.cos(attacker.facing);
   const blocked = defender.blocking;
-  const damage = calculateDamage(kind, { blocked, combo: attacker.combo, guardEfficiency: def.guardEfficiency });
+  const rawDamage = calculateDamage(kind, { blocked, combo: attacker.combo, guardEfficiency: def.guardEfficiency });
+  const damage = Math.max(1, Math.round(rawDamage * (attacker.damageScale ?? 1)));
   const point = { x: defender.x - nx * 0.35, y: defender.y + 1.55, z: defender.z - nz * 0.35 };
 
   defender.hp = Math.max(0, defender.hp - damage);
@@ -72,4 +73,33 @@ export function resolveAttack(attacker, defender, events) {
     defender.vy = 5;
     events.push({ type: 'ko', attacker, defender, point });
   }
+}
+
+// True when the attacker's current attack could touch this defender.
+export function canReach(attacker, defender) {
+  const atk = attacker.attack;
+  if (!atk || defender.dead) return false;
+  const def = ATTACKS[atk.kind];
+  const dx = defender.x - attacker.x;
+  const dz = defender.z - attacker.z;
+  const dist = Math.hypot(dx, dz);
+  if (dist > def.range || Math.abs(defender.y - attacker.y) >= 1.6) return false;
+  const dot = dist > 0.001 ? (Math.sin(attacker.facing) * dx + Math.cos(attacker.facing) * dz) / dist : 1;
+  return dot >= 0.25;
+}
+
+// Open-world version: an attack may have several possible targets.
+// Light and heavy attacks hit the nearest one; the special hits everyone in reach.
+export function resolveAttackAgainst(attacker, defenders, events) {
+  const atk = attacker.attack;
+  if (!atk) return;
+  const reachable = defenders
+    .filter((d) => canReach(attacker, d))
+    .sort((a, b) => Math.hypot(a.x - attacker.x, a.z - attacker.z) - Math.hypot(b.x - attacker.x, b.z - attacker.z));
+  if (reachable.length === 0) {
+    events.push({ type: 'whiff', fighter: attacker, kind: atk.kind });
+    return;
+  }
+  const targets = atk.kind === 'special' ? reachable : [reachable[0]];
+  targets.forEach((target) => resolveAttack(attacker, target, events));
 }

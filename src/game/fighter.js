@@ -5,24 +5,37 @@ import {
 } from './config.js';
 
 export const NO_INTENT = Object.freeze({
-  moveX: 0, moveZ: 0, block: false, dash: false, jump: false, attack: null
+  moveX: 0, moveZ: 0, block: false, dash: false, jump: false, attack: null, sprint: false
 });
+
+const GROUND_TOLERANCE = 0.4;   // how far above the floor still counts as standing
+const SPRINT_MULTIPLIER = 1.75;
+const SPRINT_DRAIN = 12;       // stamina per second
 
 const wrapAngle = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 
 // A fighter is pure game logic: position, health, timers and states.
 // It knows nothing about graphics. The 3D model just reads these values.
 export class Fighter {
-  constructor({ id, name }) {
+  constructor({ id, name, maxHp = 100 }) {
     this.id = id;
     this.name = name;
+    this.maxHp = maxHp;
+    // Optional tuning used by the open-world mode (defaults keep the arena unchanged).
+    this.damageScale = 1;      // multiplies damage this fighter deals
+    this.speedScale = 1;       // multiplies walking speed
+    this.boundsRadius = ARENA_RADIUS;
+    this.groundAt = null;      // function (x, z) -> ground height, or null for a flat floor
+    this.blocked = null;       // function (x, z) -> true where the fighter cannot walk (water, cliffs)
     this.reset(0, 0, 0);
   }
 
   reset(x, z, facing) {
-    this.x = x; this.z = z; this.y = 0; this.vy = 0;
+    this.x = x; this.z = z; this.vy = 0;
+    this.floor = this.groundAt ? this.groundAt(x, z) : 0;
+    this.y = this.floor;
     this.facing = facing;
-    this.hp = 100; this.maxHp = 100;
+    this.hp = this.maxHp;
     this.stamina = 100; this.energy = 0;
     this.combo = 0; this.comboTimer = 0;
     this.hitstun = 0; this.invuln = 0; this.cooldown = 0;
@@ -35,10 +48,11 @@ export class Fighter {
     this.kbx = 0; this.kbz = 0;
     this.dead = false; this.koTime = 0;
     this.speed = 0; this.moveX = 0; this.moveZ = 0;
+    this.sprinting = false;
   }
 
   get grounded() {
-    return this.y <= 0.0001 && this.vy <= 0;
+    return this.vy <= 0 && this.y - this.floor < GROUND_TOLERANCE;
   }
 
   // One word describing what the fighter is doing (used by the HUD).
@@ -54,6 +68,18 @@ export class Fighter {
   }
 
   update(dt, intent, foe, events) {
+    const startX = this.x; const startZ = this.z;
+    this._update(dt, intent, foe, events);
+    if (this.blocked && (this.x !== startX || this.z !== startZ) && this.blocked(this.x, this.z)) {
+      // Slide along the obstacle instead of stopping dead.
+      if (!this.blocked(this.x, startZ)) this.z = startZ;
+      else if (!this.blocked(startX, this.z)) this.x = startX;
+      else { this.x = startX; this.z = startZ; }
+      this.kbx = 0; this.kbz = 0;
+    }
+  }
+
+  _update(dt, intent, foe, events) {
     const i = intent || NO_INTENT;
 
     this.cooldown = Math.max(0, this.cooldown - dt);
@@ -187,13 +213,18 @@ export class Fighter {
       this.x += mx * WALK_SPEED * 0.22 * dt;
       this.z += mz * WALK_SPEED * 0.22 * dt;
     } else {
-      const s = this.blocking ? BLOCK_WALK_SPEED : WALK_SPEED;
+      this.sprinting = Boolean(i.sprint && !this.blocking && len > 0.1 && this.stamina > 8);
+      let s = (this.blocking ? BLOCK_WALK_SPEED : WALK_SPEED) * this.speedScale;
+      if (this.sprinting) s *= SPRINT_MULTIPLIER;
       this.x += mx * s * dt;
       this.z += mz * s * dt;
     }
+    if (this.dashTimer > 0 || this.attack) this.sprinting = false;
 
-    // Stamina recovers unless guarding or dashing.
-    if (!this.blocking && this.dashTimer <= 0) {
+    // Stamina recovers unless guarding, dashing or sprinting.
+    if (this.sprinting) {
+      this.stamina = Math.max(0, this.stamina - SPRINT_DRAIN * dt);
+    } else if (!this.blocking && this.dashTimer <= 0) {
       this.stamina = Math.min(100, this.stamina + (len > 0.1 ? 14 : 22) * dt);
     }
   }
@@ -205,20 +236,30 @@ export class Fighter {
     this.kbx *= decay;
     this.kbz *= decay;
 
-    if (this.y > 0 || this.vy > 0) {
-      this.vy -= GRAVITY * dt;
-      this.y += this.vy * dt;
-      if (this.y <= 0 && this.vy <= 0) {
-        this.y = 0;
-        this.vy = 0;
-        events.push({ type: 'land', fighter: this });
-      }
+    // Keep inside the play area first, so the ground is sampled at a valid spot.
+    const r = Math.hypot(this.x, this.z);
+    if (r > this.boundsRadius) {
+      this.x *= this.boundsRadius / r;
+      this.z *= this.boundsRadius / r;
     }
 
-    const r = Math.hypot(this.x, this.z);
-    if (r > ARENA_RADIUS) {
-      this.x *= ARENA_RADIUS / r;
-      this.z *= ARENA_RADIUS / r;
+    const floor = this.groundAt ? this.groundAt(this.x, this.z) : 0;
+    this.floor = floor;
+
+    if (this.vy !== 0 || this.y > floor + GROUND_TOLERANCE) {
+      // In the air: gravity until we meet the ground again.
+      this.vy -= GRAVITY * dt;
+      this.y += this.vy * dt;
+      if (this.y <= floor && this.vy <= 0) {
+        this.y = floor;
+        if (this.vy < -4) events.push({ type: 'land', fighter: this });
+        this.vy = 0;
+      }
+    } else {
+      // On the ground: follow the terrain smoothly (slopes, steps).
+      this.vy = 0;
+      this.y += (floor - this.y) * Math.min(1, 26 * dt);
+      if (Math.abs(floor - this.y) < 0.002) this.y = floor;
     }
   }
 }

@@ -124,9 +124,42 @@ export class Sfx {
       case 'lose':
         [392, 330, 262, 196].forEach((f, i) => this._tone({ type: 'triangle', from: f, time: 0.32, gain: 0.22, delay: i * 0.15 }));
         break;
+      case 'pickup':
+        this._tone({ type: 'triangle', from: 660, to: 990, time: 0.09, gain: 0.16 });
+        this._tone({ type: 'triangle', from: 990, to: 1320, time: 0.12, gain: 0.14, delay: 0.07 });
+        break;
+      case 'levelup':
+        [392, 494, 587, 784, 988].forEach((f, i) => this._tone({ type: 'triangle', from: f, time: 0.3, gain: 0.2, delay: i * 0.09 }));
+        break;
+      case 'rest':
+        [523, 659, 784].forEach((f, i) => this._tone({ type: 'sine', from: f, time: 0.9, gain: 0.14, delay: i * 0.12 }));
+        break;
+      case 'discover':
+        this._tone({ type: 'sine', from: 880, to: 1320, time: 0.5, gain: 0.14 });
+        this._tone({ type: 'sine', from: 1320, to: 1760, time: 0.6, gain: 0.1, delay: 0.15 });
+        break;
       case 'ui': this._tone({ type: 'triangle', from: 660, to: 880, time: 0.07, gain: 0.15 }); break;
       default: break;
     }
+  }
+
+  // Gentle wind for exploring: filtered noise whose pitch drifts slowly.
+  startAmbient() {
+    if (!this.ctx || this.ambient) return;
+    const src = this.ctx.createBufferSource();
+    src.buffer = this.noise; src.loop = true;
+    const filter = this.ctx.createBiquadFilter(); filter.type = 'lowpass'; filter.frequency.value = 420;
+    const gain = this.ctx.createGain(); gain.gain.value = 0.05;
+    src.connect(filter); filter.connect(gain); gain.connect(this.master);
+    src.start();
+    this.ambient = { src, filter, gain };
+  }
+
+  // Wind is louder at night and when high up (called from the game loop).
+  setAmbient(level, pitch = 420) {
+    if (!this.ambient || !this.ctx) return;
+    this.ambient.gain.gain.setTargetAtTime(0.03 + level * 0.05, this.ctx.currentTime, 0.5);
+    this.ambient.filter.frequency.setTargetAtTime(pitch, this.ctx.currentTime, 0.5);
   }
 
   // A quiet looping bass line and pulse, scheduled a little ahead of time.
