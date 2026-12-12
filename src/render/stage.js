@@ -69,8 +69,10 @@ export function createStage(mount) {
     }
   }
 
-  function addShake(amount) { shake = Math.min(1, Math.max(shake, amount)); }
-  function kickFov(amount) { fovKick = Math.max(fovKick, amount); }
+  // People who ask for reduced motion get a much calmer camera.
+  const calm = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0.2 : 1;
+  function addShake(amount) { shake = Math.min(1, Math.max(shake, amount * calm)); }
+  function kickFov(amount) { fovKick = Math.max(fovKick, amount * calm); }
 
   // mode: 'orbit' (title screen) or 'follow' (during the fight).
   function updateCamera(dt, a, b, mode) {

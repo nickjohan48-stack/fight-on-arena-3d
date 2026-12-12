@@ -11,6 +11,7 @@
     <meta name="description" content="An open-world 3D fighting adventure: explore a procedural valley, break bandit camps and face The Warden." />
   </head>
   <body class="world-page">
+    <div id="loading" class="loading" role="status"><div class="spinner"></div><span>BUILDING THE VALLEY…</span></div>
     <div id="app">
       <main id="game-shell" class="world-shell">
         <div id="scene"></div>
@@ -47,9 +48,9 @@
         </div>
 
         <div class="combo" id="combo"></div>
-        <div class="center-message" id="message"></div>
-        <div class="prompt" id="prompt" hidden></div>
-        <div class="toasts" id="toasts"></div>
+        <div class="center-message" id="message" role="status" aria-live="polite"></div>
+        <div class="prompt" id="prompt" role="status" aria-live="polite" hidden></div>
+        <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
 
         <div class="bottom-hud" id="hints">
           <div class="controls-hint"><b>WASD</b> MOVE <b>SHIFT</b> SPRINT <b>SPACE</b> JUMP <b>E</b> DODGE <b>MOUSE</b> LOOK</div>

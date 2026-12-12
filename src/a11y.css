@@ -1,0 +1,33 @@
+/* Readability, keyboard focus, motion and loading states. */
+
+/* Keyboard users can always see where they are. */
+:focus-visible { outline: 2px solid #ffd36a; outline-offset: 2px; }
+button:focus:not(:focus-visible) { outline: none; }
+
+/* Small text was too small and too dim: lift it to 11px+ and 4.5:1 contrast or better. */
+.pad-note, .diff-btn small, .keys-grid span, .w-sub, .fighter-sub, .quests, .map-legend, .clock { color: #8fa3bf; }
+.pad-note, .keys-grid span, .fighter-sub, .w-sub, .map-legend, .clock, .eyebrow { font-size: 11px; }
+.keys-grid b { font-size: 11px; }
+.quests { font-size: 11px; } .quest-title { font-size: 10.5px; }
+.bottom-hud { font-size: 11px; color: #9fb2cf; }
+.fighter-heading small { font-size: 10px; color: #8fa3bf; }
+.icon-btn { font-size: 10px; min-height: 36px; padding: 8px 12px; }
+
+/* Touch targets: at least 44px. */
+body.is-touch .diff-btn, body.is-touch button.primary, body.is-touch .result-panel button, body.is-touch .icon-btn { min-height: 44px; }
+body.is-touch .touch-top .tt-btn, body.is-touch .touch-top .icon-btn { width: 44px; height: 44px; }
+
+/* People who ask their device for less motion get it. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
+/* Loading and error screen (plain HTML, shown before any script runs). */
+.loading { position: fixed; inset: 0; z-index: 100; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 24px;
+  background: #050913; color: #9fb2cf; font: 700 12px 'Space Mono', monospace; letter-spacing: .12em; text-align: center; transition: opacity .4s; }
+.loading.done { opacity: 0; pointer-events: none; visibility: hidden; transition: opacity .4s, visibility 0s .4s; }
+.loading .spinner { width: 34px; height: 34px; border: 3px solid #1d2c47; border-top-color: #43dce8; border-radius: 50%; animation: spin .9s linear infinite; }
+.loading.error { color: #ffb4bf; max-width: none; }
+.loading.error strong { font: 900 28px 'Barlow Condensed', sans-serif; letter-spacing: .1em; color: #ff7895; }
+.loading.error span { max-width: 460px; line-height: 1.6; letter-spacing: .04em; color: #b9c8de; }
+@keyframes spin { to { transform: rotate(360deg); } }

@@ -12,11 +12,12 @@
     <title>FIGHT ON // ARENA 3D</title>
   </head>
   <body>
+    <div id="loading" class="loading" role="status"><div class="spinner"></div><span>LOADING ARENA…</span></div>
     <div id="app">
       <div class="topbar">
         <div class="brand"><span class="brand-mark">F</span><span>FIGHT ON <i>// ARENA 3D</i></span></div>
         <div class="topbar-right">
-          <div class="round-label" id="round-label">BEST OF 3 <b>●</b> LOCAL COMBAT</div>
+          <div class="round-label" id="round-label">BEST OF 3 <b>●</b> VS CPU</div>
           <button id="mute-btn" class="icon-btn" type="button" aria-label="Toggle sound">SOUND ON</button>
         </div>
       </div>
@@ -47,7 +48,7 @@
         </section>
 
         <div class="combo" id="combo"></div>
-        <div class="center-message" id="message"></div>
+        <div class="center-message" id="message" role="status" aria-live="polite"></div>
 
         <div class="bottom-hud">
           <div class="controls-hint"><b>WASD</b> MOVE <b>SPACE</b> JUMP <b>SHIFT</b> DASH</div>
